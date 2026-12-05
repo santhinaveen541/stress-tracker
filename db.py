@@ -1,3 +1,4 @@
+
 import mysql.connector
 from config import Config
 
@@ -8,6 +9,9 @@ def get_connection():
         user=Config.DB_USER,
         password=Config.DB_PASSWORD,
         database=Config.DB_NAME,
+        port=Config.DB_PORT,
+        ssl_disabled=False,
+        connection_timeout=20,
     )
 
 
