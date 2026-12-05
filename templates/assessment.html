@@ -19,7 +19,7 @@
 
         <input type="hidden"
                name="csrf_token"
-               value="{{ session.get('csrf_token', '') }}">
+          value="{{ csrf_token() }}">
 
         <!-- Stress Level -->
         <div class="assessment-section">

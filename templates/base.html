@@ -6,13 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{% block title %}StressTrack{% endblock %}</title>
+
     <!-- Website Favicon -->
-     <link rel="icon"
-      type="image/png"
-      href="{{ url_for('static', filename='images/favicon.png') }}">
-<link rel="icon"
-      type="image/png"
-      href="{{ url_for('static', filename='images/favicon.png') }}">
+    <link rel="icon"
+          type="image/png"
+          href="{{ url_for('static', filename='images/favicon.png') }}">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -90,7 +88,6 @@
 
     </aside>
 
-
     <!-- Main Area -->
     <main class="main-area">
 
@@ -117,9 +114,10 @@
                           method="POST"
                           class="logout-form">
 
+                        <!-- CSRF Protection -->
                         <input type="hidden"
                                name="csrf_token"
-                               value="{{ session.get('csrf_token', '') }}">
+                               value="{{ csrf_token() }}">
 
                         <button type="submit" class="logout-btn">
                             <i class="fa-solid fa-right-from-bracket"></i>
@@ -146,7 +144,6 @@
 
         </header>
 
-
         <!-- Flash Messages -->
         <div class="flash-container">
 
@@ -164,7 +161,6 @@
 
         </div>
 
-
         <!-- Page Content -->
         <section class="page-content">
 
@@ -172,7 +168,6 @@
             {% endblock %}
 
         </section>
-
 
         <!-- Footer -->
         <footer class="footer">
