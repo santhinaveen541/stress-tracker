@@ -1,0 +1,178 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard - StressTrack{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- Welcome Section -->
+    <div class="dashboard-welcome">
+        <div>
+            <span class="welcome-label">PERSONAL WELLNESS OVERVIEW</span>
+            <h1>Welcome back, {{ session.get('username', 'User') }}!</h1>
+            <p>Take a moment to understand your wellbeing and daily progress.</p>
+        </div>
+
+        <div class="welcome-icon">✦</div>
+    </div>
+
+
+    <!-- Statistics -->
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Today's Stress</span>
+                <div class="stat-icon blue">◉</div>
+            </div>
+
+            {% if today_record %}
+                <h2>{{ today_record.stress_level }}<small>/10</small></h2>
+                <p>Current recorded level</p>
+            {% else %}
+                <h2>--</h2>
+                <p>No assessment today</p>
+            {% endif %}
+        </div>
+
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Average Stress</span>
+                <div class="stat-icon purple">▥</div>
+            </div>
+
+            {% if average_stress is not none %}
+                <h2>{{ average_stress }}<small>/10</small></h2>
+                <p>Across your assessments</p>
+            {% else %}
+                <h2>--</h2>
+                <p>Not available yet</p>
+            {% endif %}
+        </div>
+
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span>Sleep Hours</span>
+                <div class="stat-icon green">☾</div>
+            </div>
+
+            {% if today_record %}
+                <h2>{{ today_record.sleep_hours }}<small>hrs</small></h2>
+                <p>Today's recorded sleep</p>
+            {% else %}
+                <h2>--</h2>
+                <p>No sleep record today</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+
+    <!-- Quick Actions -->
+    <div class="dashboard-section-heading">
+        <div>
+            <h2>Your Wellness Modules</h2>
+            <p>Explore your personal wellness tools.</p>
+        </div>
+    </div>
+
+
+    <div class="dashboard-modules">
+
+        <div class="module-card">
+            <div class="module-icon blue">✚</div>
+            <h3>Daily Stress Assessment</h3>
+            <p>Record your stress level, mood, sleep and common triggers.</p>
+            <a href="{{ url_for('assessment.assessment') }}">
+                Start Assessment <span>→</span>
+            </a>
+        </div>
+
+
+        <div class="module-card">
+            <div class="module-icon purple">▥</div>
+            <h3>Stress Pattern Analysis</h3>
+            <p>Explore your assessment history, stress trends and triggers.</p>
+            <a href="{{ url_for('analysis.analysis') }}">
+                View Analysis <span>→</span>
+            </a>
+        </div>
+
+
+        <div class="module-card">
+            <div class="module-icon green">♡</div>
+            <h3>Wellness Recommendations</h3>
+            <p>Discover activities based on your latest assessment.</p>
+            <a href="{{ url_for('recommendations.recommendations') }}">
+                View Recommendations <span>→</span>
+            </a>
+        </div>
+
+    </div>
+
+
+    <!-- Recent History -->
+    <div class="dashboard-history">
+
+        <div class="dashboard-section-heading">
+            <div>
+                <h2>Recent Assessment History</h2>
+                <p>Your latest recorded assessments.</p>
+            </div>
+
+            <a href="{{ url_for('analysis.analysis') }}">View All →</a>
+        </div>
+
+
+        {% if recent_records %}
+
+        <div class="history-table-wrapper">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Stress Level</th>
+                        <th>Mood</th>
+                        <th>Sleep</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in recent_records %}
+                    <tr>
+                        <td>{{ record.record_date }}</td>
+                        <td>
+                            <span class="stress-value">
+                                {{ record.stress_level }}/10
+                            </span>
+                        </td>
+                        <td>{{ record.mood }}</td>
+                        <td>{{ record.sleep_hours }} hrs</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="history-empty">
+            <div>▤</div>
+            <h3>No assessment history yet</h3>
+            <p>Complete your first assessment to start tracking your progress.</p>
+            <a href="{{ url_for('assessment.assessment') }}">
+                Complete Assessment
+            </a>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

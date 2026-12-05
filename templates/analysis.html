@@ -1,0 +1,360 @@
+
+{% extends "base.html" %}
+
+{% block title %}Stress Analysis - StressTrack{% endblock %}
+
+{% block content %}
+
+<div class="analysis-container">
+
+    <!-- Header -->
+    <div class="analysis-header">
+        <span class="welcome-label">WELLNESS INSIGHTS</span>
+        <h1>Stress Pattern Analysis</h1>
+        <p>Explore your stress history, sleep patterns and common triggers.</p>
+    </div>
+
+
+    <!-- Summary Cards -->
+    <div class="analysis-summary">
+
+        <div class="analysis-card">
+            <div class="analysis-card-top">
+                <h3>Total Assessments</h3>
+                <div class="analysis-icon blue">▤</div>
+            </div>
+            <p>{{ stress_records|length }}</p>
+            <small>Recorded assessments</small>
+        </div>
+
+        <div class="analysis-card">
+            <div class="analysis-card-top">
+                <h3>Latest Stress</h3>
+                <div class="analysis-icon purple">◉</div>
+            </div>
+            {% if stress_records %}
+                <p>{{ stress_records[-1].stress_level }}/10</p>
+                <small>Most recent assessment</small>
+            {% else %}
+                <p>--</p>
+                <small>No data available</small>
+            {% endif %}
+        </div>
+
+        <div class="analysis-card">
+            <div class="analysis-card-top">
+                <h3>Latest Sleep</h3>
+                <div class="analysis-icon green">☾</div>
+            </div>
+            {% if stress_records %}
+                <p>{{ stress_records[-1].sleep_hours }} <small>hrs</small></p>
+                <small>Most recent assessment</small>
+            {% else %}
+                <p>--</p>
+                <small>No data available</small>
+            {% endif %}
+        </div>
+
+    </div>
+
+
+    <!-- Stress Trend -->
+    <div class="analysis-section">
+
+        <div class="analysis-section-heading">
+            <div>
+                <h2>Stress Trend</h2>
+                <p>How your recorded stress levels change over time.</p>
+            </div>
+            <span class="chart-label">LINE CHART</span>
+        </div>
+
+        {% if stress_records %}
+            <div class="chart-container">
+                <canvas id="stressChart"></canvas>
+            </div>
+        {% else %}
+            <div class="analysis-empty">
+                Complete an assessment to view your stress trend.
+            </div>
+        {% endif %}
+
+    </div>
+
+
+    <!-- Sleep vs Stress -->
+    <div class="analysis-section">
+
+        <div class="analysis-section-heading">
+            <div>
+                <h2>Sleep vs Stress</h2>
+                <p>Compare recorded sleep duration and stress levels.</p>
+            </div>
+            <span class="chart-label">BAR CHART</span>
+        </div>
+
+        {% if stress_records %}
+            <div class="chart-container">
+                <canvas id="sleepChart"></canvas>
+            </div>
+        {% else %}
+            <div class="analysis-empty">
+                No sleep and stress data available.
+            </div>
+        {% endif %}
+
+    </div>
+
+
+    <!-- Trigger Analysis -->
+    <div class="analysis-section">
+
+        <div class="analysis-section-heading">
+            <div>
+                <h2>Common Stress Triggers</h2>
+                <p>Factors selected in your previous assessments.</p>
+            </div>
+            <span class="chart-label">TRIGGER ANALYSIS</span>
+        </div>
+
+        {% if trigger_data %}
+
+            <div class="chart-container">
+                <canvas id="triggerChart"></canvas>
+            </div>
+
+            <div class="history-table-wrapper">
+                <table class="analysis-table">
+                    <thead>
+                        <tr>
+                            <th>Trigger</th>
+                            <th>Number of Selections</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for trigger in trigger_data %}
+                        <tr>
+                            <td>{{ trigger.trigger_name }}</td>
+                            <td>
+                                <span class="trigger-count">
+                                    {{ trigger.total }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+            <div class="analysis-empty">
+                No trigger data available yet.
+            </div>
+        {% endif %}
+
+    </div>
+
+
+    <!-- History -->
+    <div class="analysis-section">
+
+        <div class="analysis-section-heading">
+            <div>
+                <h2>Assessment History</h2>
+                <p>Your complete recorded stress history.</p>
+            </div>
+            <span class="chart-label">RECENT RECORDS</span>
+        </div>
+
+        {% if stress_records %}
+
+        <div class="history-table-wrapper">
+            <table class="analysis-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Stress Level</th>
+                        <th>Mood</th>
+                        <th>Sleep Hours</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in stress_records %}
+                    <tr>
+                        <td>{{ record.record_date }}</td>
+                        <td>
+                            <span class="trigger-count">
+                                {{ record.stress_level }}/10
+                            </span>
+                        </td>
+                        <td>{{ record.mood }}</td>
+                        <td>{{ record.sleep_hours }} hrs</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        {% else %}
+            <div class="analysis-empty">
+                No assessment history available yet.
+            </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const dates = {{ chart_dates | tojson }};
+const stressValues = {{ stress_values | tojson }};
+const sleepValues = {{ sleep_values | tojson }};
+const triggerLabels = {{ trigger_labels | tojson }};
+const triggerValues = {{ trigger_values | tojson }};
+
+
+// Stress Trend Chart
+const stressCanvas = document.getElementById("stressChart");
+
+if (stressCanvas) {
+
+    new Chart(stressCanvas, {
+        type: "line",
+
+        data: {
+            labels: dates,
+
+            datasets: [{
+                label: "Stress Level",
+                data: stressValues,
+                borderColor: "#2563eb",
+                backgroundColor: "rgba(37, 99, 235, 0.12)",
+                borderWidth: 3,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                fill: true,
+                tension: 0.35
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: true,
+                    position: "top"
+                }
+            },
+
+            scales: {
+                y: {
+                    min: 0,
+                    max: 10,
+                    ticks: {
+                        stepSize: 1
+                    },
+                    title: {
+                        display: true,
+                        text: "Stress Level"
+                    }
+                }
+            }
+        }
+    });
+
+}
+
+
+// Sleep vs Stress Chart
+const sleepCanvas = document.getElementById("sleepChart");
+
+if (sleepCanvas) {
+
+    new Chart(sleepCanvas, {
+        type: "bar",
+
+        data: {
+            labels: dates,
+
+            datasets: [
+                {
+                    label: "Sleep Hours",
+                    data: sleepValues,
+                    backgroundColor: "#16a34a",
+                    borderRadius: 6
+                },
+                {
+                    label: "Stress Level",
+                    data: stressValues,
+                    backgroundColor: "#2563eb",
+                    borderRadius: 6
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+}
+
+
+// Trigger Chart
+const triggerCanvas = document.getElementById("triggerChart");
+
+if (triggerCanvas) {
+
+    new Chart(triggerCanvas, {
+        type: "bar",
+
+        data: {
+            labels: triggerLabels,
+
+            datasets: [{
+                label: "Number of Selections",
+                data: triggerValues,
+                backgroundColor: "#8b5cf6",
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+
+}
+
+</script>
+
+{% endblock %}

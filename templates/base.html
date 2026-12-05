@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}StressTrack{% endblock %}</title>
+    <!-- Website Favicon -->
+     <link rel="icon"
+      type="image/png"
+      href="{{ url_for('static', filename='images/favicon.png') }}">
+<link rel="icon"
+      type="image/png"
+      href="{{ url_for('static', filename='images/favicon.png') }}">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <!-- Brand -->
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+            <span>StressTrack</span>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="{{ url_for('assessment.assessment') }}" class="nav-link">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <span>Daily Assessment</span>
+            </a>
+
+            <a href="{{ url_for('analysis.analysis') }}" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Stress Analysis</span>
+            </a>
+
+            <a href="{{ url_for('recommendations.recommendations') }}" class="nav-link">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span>Recommendations</span>
+            </a>
+
+        </nav>
+
+        <!-- Sidebar Bottom -->
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-help">
+
+                <div class="help-icon">
+                    <i class="fa-solid fa-seedling"></i>
+                </div>
+
+                <h4>Your wellbeing matters</h4>
+
+                <p>Small steps can make a positive difference.</p>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- Main Area -->
+    <main class="main-area">
+
+        <!-- Topbar -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <span class="topbar-label">
+                    <i class="fa-solid fa-shield-heart"></i>
+                    PERSONAL WELLNESS PLATFORM
+                </span>
+            </div>
+
+            <div class="topbar-right">
+
+                {% if session.get('user_id') %}
+
+                    <span class="user-greeting">
+                        <i class="fa-solid fa-circle-user"></i>
+                        Hi, {{ session.get('username', 'User') }}
+                    </span>
+
+                    <form action="{{ url_for('auth.logout') }}"
+                          method="POST"
+                          class="logout-form">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ session.get('csrf_token', '') }}">
+
+                        <button type="submit" class="logout-btn">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            Log out
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a href="{{ url_for('auth.login') }}" class="login-link">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        Login
+                    </a>
+
+                    <a href="{{ url_for('auth.register') }}" class="register-link">
+                        <i class="fa-solid fa-user-plus"></i>
+                        Register
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </header>
+
+
+        <!-- Flash Messages -->
+        <div class="flash-container">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% for category, message in messages %}
+
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endwith %}
+
+        </div>
+
+
+        <!-- Page Content -->
+        <section class="page-content">
+
+            {% block content %}
+            {% endblock %}
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer class="footer">
+            <i class="fa-solid fa-heart"></i>
+            StressTrack © 2026 | Personal Wellness Monitoring System
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

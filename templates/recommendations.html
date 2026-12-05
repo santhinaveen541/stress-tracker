@@ -1,0 +1,117 @@
+
+{% extends "base.html" %}
+
+{% block title %}Recommendations - StressTrack{% endblock %}
+
+{% block content %}
+
+<div class="recommendation-container">
+
+    <div class="recommendation-header">
+        <h1>Your Wellness Recommendations</h1>
+        <p>Helpful activities based on your latest assessment.</p>
+    </div>
+
+    {% if record %}
+
+    <!-- Latest Assessment Summary -->
+
+    <div class="recommendation-summary">
+
+        <div class="recommendation-summary-card">
+            <h3>Stress Level</h3>
+            <p>{{ record.stress_level }}/10</p>
+        </div>
+
+        <div class="recommendation-summary-card">
+            <h3>Mood</h3>
+            <p>{{ record.mood }}</p>
+        </div>
+
+        <div class="recommendation-summary-card">
+            <h3>Sleep</h3>
+            <p>{{ record.sleep_hours }} hrs</p>
+        </div>
+
+    </div>
+
+    <!-- Selected Triggers -->
+
+    <div class="recommendation-section">
+        <h2>Your Selected Triggers</h2>
+
+        {% if selected_triggers %}
+            <div class="trigger-list">
+                {% for trigger in selected_triggers %}
+                    <span class="trigger-tag">{{ trigger }}</span>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No triggers were selected.</p>
+        {% endif %}
+    </div>
+
+    <!-- Recommendations -->
+
+    <div class="recommendation-section">
+        <h2>Suggested Activities</h2>
+
+        {% if recommendations %}
+
+            <div class="recommendation-grid">
+
+                {% for item in recommendations %}
+
+                <div class="recommendation-card">
+
+                    <span class="recommendation-category">
+                        {{ item.category }}
+                    </span>
+
+                    <h3>{{ item.title }}</h3>
+
+                    <p>{{ item.description }}</p>
+
+                    <div class="recommendation-duration">
+                        <span>Estimated duration</span>
+                        <strong>{{ item.duration_min }} minutes</strong>
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p>
+                No matching suggestions are available for this assessment.
+                You can try a short break or another activity you enjoy.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+    {% else %}
+
+        <div class="recommendation-empty">
+            <h2>No Assessment Found</h2>
+            <p>Please complete your daily stress assessment first.</p>
+
+            <a href="{{ url_for('assessment.assessment') }}">
+                Complete Assessment
+            </a>
+        </div>
+
+    {% endif %}
+
+    <p class="recommendation-note">
+        These suggestions are general wellness ideas, not a diagnosis
+        or a substitute for professional support.
+    </p>
+
+</div>
+
+{% endblock %}

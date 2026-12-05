@@ -1,0 +1,201 @@
+
+{% extends "base.html" %}
+
+{% block title %}Daily Assessment - StressTrack{% endblock %}
+
+{% block content %}
+
+<div class="assessment-container">
+
+    <div class="assessment-header">
+        <span class="welcome-label">DAILY WELLNESS CHECK-IN</span>
+        <h1>How are you feeling today?</h1>
+        <p>Take a moment to reflect on your stress, mood and lifestyle.</p>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('assessment.assessment') }}"
+          class="assessment-form">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ session.get('csrf_token', '') }}">
+
+        <!-- Stress Level -->
+        <div class="assessment-section">
+
+            <div class="form-heading">
+                <div class="form-icon blue">01</div>
+                <div>
+                    <h2>Stress Level</h2>
+                    <p>How would you rate your stress today?</p>
+                </div>
+            </div>
+
+            <div class="stress-selector">
+
+                {% for level in range(1, 11) %}
+
+                <label class="stress-option">
+                    <input type="radio"
+                           name="stress_level"
+                           value="{{ level }}"
+                           required
+                           {% if record and record.stress_level == level %}checked{% endif %}>
+
+                    <span>{{ level }}</span>
+                </label>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="stress-labels">
+                <span>1 - Low stress</span>
+                <span>10 - High stress</span>
+            </div>
+
+        </div>
+
+
+        <!-- Mood -->
+        <div class="assessment-section">
+
+            <div class="form-heading">
+                <div class="form-icon purple">02</div>
+                <div>
+                    <h2>Current Mood</h2>
+                    <p>Select the mood that best describes your day.</p>
+                </div>
+            </div>
+
+            <div class="mood-grid">
+
+                {% for mood in ["Happy", "Calm", "Neutral", "Sad", "Anxious"] %}
+
+                <label class="mood-option">
+                    <input type="radio"
+                           name="mood"
+                           value="{{ mood }}"
+                           required
+                           {% if record and record.mood == mood %}checked{% endif %}>
+
+                    <span>
+                        {% if mood == "Happy" %}😊
+                        {% elif mood == "Calm" %}😌
+                        {% elif mood == "Neutral" %}😐
+                        {% elif mood == "Sad" %}😔
+                        {% else %}😟
+                        {% endif %}
+                    </span>
+
+                    <strong>{{ mood }}</strong>
+                </label>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- Sleep -->
+        <div class="assessment-section">
+
+            <div class="form-heading">
+                <div class="form-icon green">03</div>
+                <div>
+                    <h2>Sleep Duration</h2>
+                    <p>How many hours did you sleep?</p>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="sleep_hours">Sleep hours</label>
+
+                <div class="sleep-input">
+                    <input type="number"
+                           id="sleep_hours"
+                           name="sleep_hours"
+                           min="0"
+                           max="24"
+                           step="0.5"
+                           placeholder="Example: 7.5"
+                           value="{{ record.sleep_hours if record else '' }}"
+                           required>
+
+                    <span>Hours</span>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- Triggers -->
+        <div class="assessment-section">
+
+            <div class="form-heading">
+                <div class="form-icon orange">04</div>
+                <div>
+                    <h2>Stress Triggers</h2>
+                    <p>What factors affected your day? Select all that apply.</p>
+                </div>
+            </div>
+
+            <div class="trigger-grid">
+
+                {% for trigger in ["Studies", "Work", "Family", "Relationships", "Sleep", "Other"] %}
+
+                <label class="trigger-option">
+
+                    <input type="checkbox"
+                           name="triggers"
+                           value="{{ trigger }}"
+                           {% if trigger in selected_triggers %}checked{% endif %}>
+
+                    <span>{{ trigger }}</span>
+
+                </label>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- Notes -->
+        <div class="assessment-section">
+
+            <div class="form-heading">
+                <div class="form-icon blue">05</div>
+                <div>
+                    <h2>Additional Notes</h2>
+                    <p>Optional: Write anything else you want to record.</p>
+                </div>
+            </div>
+
+            <textarea name="notes"
+                      rows="4"
+                      maxlength="1000"
+                      placeholder="Write your thoughts here...">{{ record.notes if record and record.notes else '' }}</textarea>
+
+        </div>
+
+
+        <!-- Submit -->
+        <div class="assessment-submit">
+
+            <p>Your assessment is private to your account.</p>
+
+            <button type="submit">
+                Save My Assessment <span>→</span>
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

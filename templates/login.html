@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Log in - StressTrack{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <h1>Log in</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required
+           value="{{ request.form.get('email', '') }}">
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required
+           autocomplete="current-password">
+
+    <button type="submit" class="btn">Log in</button>
+  </form>
+  <p class="alt">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</div>
+{% endblock %}
